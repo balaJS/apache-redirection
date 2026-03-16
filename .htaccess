@@ -1,0 +1,34 @@
+RewriteEngine On
+
+
+# Don't redirect if the file or folder actually exists
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Force a trailing slash after 'subdomain' to ensure URL consistency before the language path
+RewriteRule ^subdomain$ %{REQUEST_URI}/en/ [R=301,L]
+
+# Redirect the bare subdomain root to the default English (/en/) version
+RewriteRule ^subdomain/$ %{REQUEST_URI}en/ [R=301,L]
+
+# Append a trailing slash to language codes (en, ta, hi) to prevent broken relative paths
+RewriteRule ^subdomain/(en|ta|hi)$ %{REQUEST_URI}/ [R=301,L]
+
+# Internally map the language and trailing slug into 'lang' and query string variables
+RewriteRule ^subdomain/(en|ta|hi)/(.*)$ $2?lang=$1 [L,QSA]
+
+
+# Permanently redirect static assets (JS/CSS) within a language path to a specific subdirectory on the host
+# RewriteRule ^subdomain/(en|ta|hi)/(.*).(js|css)$ %{REQUEST_HOST}/apache-redirection/subdomain/$1/$2 [R=301,L]
+
+# Permanently redirect all language-based subdomain paths to a new location under the 'apache-redirection' directory
+RewriteRule ^subdomain/(en|ta|hi)/(.*)$ %{REQUEST_HOST}/apache-redirection/subdomain/$1/$2 [R=301,L]
+
+# Sample urls:
+# http://localhost:8080/apache-redirection/
+# http://localhost:8080/apache-redirection/subdomain
+# http://localhost:8080/apache-redirection/subdomain/en
+# http://localhost:8080/apache-redirection/subdomain/ta
+# http://localhost:8080/apache-redirection/subdomain/ta/about.php
+# http://localhost:8080/apache-redirection/level1/level1-main.js
+# http://localhost:8080/apache-redirection/subdomain/en/level1/level1-main.js
